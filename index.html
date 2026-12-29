@@ -242,11 +242,11 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
       <div id="scats"></div><div id="slist"></div>
     </section>
     <section class="pane" id="p-equipements" role="tabpanel" aria-labelledby="t-equipements" hidden>
-      <h2>Collectibles &amp; équipements</h2><p class="lead">Vêtements et armes que tu peux manquer. Version standard uniquement.</p>
+      <h2>Collectibles &amp; équipements</h2><p class="lead">Vêtements, masques et armes à récupérer. Version standard uniquement.</p>
       <div id="ealerte"></div>
       <label class="sw"><input type="checkbox" id="lE" checked>Afficher sur la carte</label>
       <label class="h" for="emode" style="display:block">Filtrer par statut</label><select class="slc" id="emode"></select>
-      <div class="row3"><button class="btn" id="eT">Tout</button><button class="btn" id="eV">Vêtements</button><button class="btn" id="eA">Armes</button></div>
+      <div class="row3" style="grid-template-columns:1fr 1fr"><button class="btn" id="eT">Tout</button><button class="btn" id="eV">Vêtements</button><button class="btn" id="eM">Masques</button><button class="btn" id="eA">Armes</button></div>
       <div id="esous"></div><div id="elist"></div>
     </section>
     <section class="pane" id="p-exploration" role="tabpanel" aria-labelledby="t-exploration" hidden>
@@ -752,7 +752,7 @@ const SECRETS = [
    2 quater. BASE DE DONNÉES DES VÊTEMENTS ET ARMES  ←  indépendante du rendu
    ---------------------------------------------------------------------
    Version STANDARD : aucun bonus d'édition Ultimate, de précommande ou de mod.
-   type   vet | arme          sous  tenue, piece, access, autrev | unique, rare, mission, autrea
+   type   vet | masque | arme sous  tenue, piece, access, autrev | trouve, choix | unique, rare, mission, autrea
    etat   DEF  manquable définitivement     COND manquable sous conditions
           TEMP disponible temporairement    TARD récupérable plus tard
           PERM permanent après déblocage    INC  statut inconnu
@@ -790,7 +790,21 @@ const ES = {
   mm: { t: "MapMaster, vêtements uniques", u: "https://mapmaster.io/games/grand-theft-auto-6/guides/Unique%20Clothing" },
   hs: { t: "HeistAtlas, apparence", u: "https://heistatlas.com/en/database/systems/appearance-and-style/" },
   g8: { t: "Game8, Raul's Heist 556", u: "https://game8.co/games/GTA-6/archives/644436" },
-  gb: { t: "GTABase, Raul's Heist 556", u: "https://www.gtabase.com/gta-6/weapons/rauls-heist-556" }
+  gb: { t: "GTABase, Raul's Heist 556", u: "https://www.gtabase.com/gta-6/weapons/rauls-heist-556" },
+  m1: { t: "Showgamer, masques rares", u: "https://showgamer.com/en/guides/9255-vse-maski-v-gta-6-gde-kupit-i-kak-poluchit-redkie-maski" },
+  m2: { t: "KS Gaming, masques", u: "https://ksgamingmedia.com/gta6/guides/masks/" },
+  m3: { t: "Game Rant, tous les masques", u: "https://gamerant.com/gta-6-all-masks-how-to-get/" },
+  mq: { t: "EZG, masques gratuits", u: "https://www.ezg.com/blog/gta-6-free-rare-masks-locations" },
+  m5: { t: "GTAVibes, masques secrets", u: "https://www.gtavibes.com/guides/gta-6-masks-where-to-buy-free-secret-masks" },
+  m6: { t: "GTA6Base, catch de jardin", u: "https://gta6base.net/guides/gta-6-backyard-wrestling-luchador-mask/" },
+  m7: { t: "Sportskeeda, Senator Mask", u: "https://www.sportskeeda.com/gta/how-get-senator-mask-gta-6" },
+  m8: { t: "GTA Fits, 3 Hole Ski Mask (Mint)", u: "https://gtafits.com/items/3-hole-ski-mask-mint" },
+  m9: { t: "Viced.gg, 3 Hole Ski Mask (Mint)", u: "https://viced.gg/style/3-hole-ski-mask-mint" },
+  ma: { t: "GTALab, les deux masques de Capri", u: "https://www.gtalab.gg/en/guides/half-respirator-surgical-mask-capri" },
+  mb: { t: "Brjubz, vêtements cachés", u: "https://brjubz.com/en/guide/hidden-clothing/" },
+  mc: { t: "GTASix.org, masques", u: "https://gtasix.org/en/walkthrough/masks-where-to-buy/" },
+  md: { t: "Checklist des manquables, Riftmaker", u: "https://gta6missablesguide.riftmaker.workers.dev/" },
+  me: { t: "Leonida Trail, carte (position)", u: "https://leonidatrail.com/map/" }
 };
 const sharleen = { type: "vet", etat: "COND", mission: "Aucune : vide-grenier de Mme Sharleen", loc: "Jardin à côté de la maison rose, Calypso Avenue, dans la rue de Jason", region: "Leonida Keys, Key Lento", coords: null, perso: "Achat fait avec Jason",
   cond: "De jour. Compte 21 $ par article (bo3.gg).", dernier: "Avant « Tourist Trap », fin du chapitre 1", apresM: "Oui, tant que le chapitre 1 dure", apresF: "Non selon la plupart des guides", risque: "Le vide-grenier ferme avec le chapitre 1, et ces articles ne sont vendus nulle part ailleurs.",
@@ -821,7 +835,18 @@ const EQUIP = [
   inst: ["Échange la statue contre la montre dès la première proposition."], cond: "Ne pas refuser la première fois", dernier: "La première proposition", apresM: "Non", apresF: "Non", risque: "Refuser une fois fait perdre la montre.", preuve: "Taish Gaming, ConquestCapped et Space4Games disent que l'offre ne revient pas.", contra: "Space4Games conseille de rappeler Halifax pour la suite des missions : cela ne rend pas la montre.", fiab: "CONFIRMÉ", src: [ES.ta, ES.cc, ES.s4, ES.inf, ES.br] },
 { id: "bob-clive", contra: "PowerPyx place cette mission dans « n'importe quel chapitre ». J'avais mis une fin au chapitre 3 sans preuve : corrigé.", type: "vet", sous: "access", nom: "Clive's Bucket Hat", etat: "COND", auto: true, mission: "Bring Out the Chimp", loc: "Au sol, entre la cage vide et le chariot élévateur", region: "Lieu de la mission", coords: null, perso: "Lucia pendant la mission, portable par les deux", inst: ["Après la scène, ne démarre pas tout de suite.", "Ramasse le bob."], dernier: "Avant de repartir en véhicule", apresM: "Non documenté", apresF: "La mission reste disponible (PowerPyx), le bob seulement pendant elle", risque: "Oublié si tu pars aussitôt.", preuve: "GTA Wardrobe le classe manquable. U7BUY et GTAForums confirment l'objet, pas sa perte.", fiab: "PROBABLE", src: [SS.dpp, ES.gw, ES.ub, ES.gf] },
 { id: "combinaison-peur", type: "vet", sous: "tenue", nom: "Scared Shit Coveralls", etat: "COND", auto: true, mission: "Rencontre à Big House Storage", loc: "Entrée arrière, ascenseur, deuxième rideau bleu à gauche", region: "Vice-Dale County, Crosstown", coords: null, perso: "Jason et Lucia", inst: ["Viens seul.", "Ne meurs pas sur place."], cond: "Être seul et survivre", dernier: "Pendant la rencontre", apresM: "Non documenté", apresF: "Non documenté", risque: "Mourir sur place fait perdre la tenue.", preuve: "Une seule source, GTA Wardrobe.", fiab: "NON CONFIRMÉ", src: [ES.gw] },
-{ id: "masque-vieux", type: "vet", sous: "autrev", nom: "Old Person Mask", etat: "INC", auto: true, mission: "Credit Check", loc: "Table de masques d'Andrea", region: "Lieu de la mission", coords: null, perso: "Jason et Lucia", inst: ["Choisis une des deux paires de masques."], cond: "Une seule paire", dernier: "À CONFIRMER", apresM: "Non documenté", apresF: "Non documenté", risque: "Inconnu : rien ne dit si l'autre paire revient.", preuve: "Aucune preuve de perte définitive.", fiab: "NON CONFIRMÉ", src: [ES.gw, ES.s4] },
+{ id: "masque-vieux", type: "masque", sous: "choix", nom: "Masques Old People ou Caricature", etat: "INC", auto: true, verif: "30/12/2026", mission: "Credit Check", loc: "Table de masques, à côté d'Andrea", region: "Lieu de la mission", coords: null, perso: "Jason et Lucia : un masque chacun", inst: ["Fais une sauvegarde manuelle avant la mission.", "Choisis une des deux paires sur la table : Old People, ou Caricature (Caricature pour Jason, Creepy Woman pour Lucia).", "Après la mission, vérifie dans la penderie que tu les as."], cond: "Tu ne repars qu'avec une paire.", dernier: "Pendant la mission, au moment du choix", apresM: "Non documenté", apresF: "Non documenté", risque: "Quatre guides disent que la paire refusée est perdue. Personne n'a confirmé qu'on la récupère en rejouant la mission.", preuve: "Game Rant, KS Gaming, EZG et GTAVibes décrivent ce choix unique.", contra: "Showgamer prévient que porter un masque pendant la mission ne garantit pas de le garder.", fiab: "PROBABLE", src: [ES.m3, ES.m2, ES.mq, ES.m5, ES.m1, ES.gw, ES.s4] },
+/* ---------- MASQUES TROUVABLES : ni boutique, ni édition Ultimate, ni glitch ---------- */
+{ id: "masque-luchador", type: "masque", sous: "trouve", nom: "Luchador Mask", etat: "COND", verif: "30/12/2026", mission: "Aucune : le ring de catch de Hamlet", loc: "Dans la caravane à côté du ring, derrière la maison vert et blanc de Grisette Avenue", region: "Ouest de Hamlet, juste à l'est du Boone Speedway", coords: { x: -2818, y: -3339, precision: "la caravane, d'après la carte à collectionner posée dedans (Leonida Trail)" }, perso: "Jason",
+  inst: ["Joue Jason et sauvegarde.", "Frappe à la porte de la caravane, attends, puis frappe encore.", "Bats le catcheur (touches à presser à l'écran).", "Entre dans sa caravane et prends le masque sur la table du fond : gagner ne suffit pas."], cond: "Si rien ne se passe au chapitre 1, reviens au chapitre 2.", dernier: "Juste après le combat, avant de partir", apresM: "Sans objet", apresF: "Non documenté", risque: "Ne pars pas sans le masque : aucune source sûre ne dit que la rencontre se rejoue.", preuve: "Showgamer, KS Gaming, Game Rant, GTA6Base et EZG décrivent la même scène.", contra: "Le combat se lance dès le chapitre 1 selon certains guides, au chapitre 2 selon Showgamer. Lucia pourrait gagner le combat, mais seul Jason porte le masque.", fiab: "CONFIRMÉ", src: [ES.m1, ES.m2, ES.m3, ES.m6, ES.mq, ES.mb, ES.md, ES.me] },
+{ id: "masque-respirateur", type: "masque", sous: "trouve", nom: "Half Respirator (masque à gaz)", etat: "PERM", libre: true, verif: "30/12/2026", mission: "Aucune", loc: "Établi du patio, au bord de la piscine, derrière la maison couverte de peinture de Vela Rota Drive", region: "Capri, rive nord", coords: { x: -7191, y: 596, precision: "la voiture tachée de peinture garée devant ; l'établi est derrière la maison (Leonida Trail)" }, perso: "Lucia",
+  inst: ["Repère la maison couverte de peinture et la voiture assortie dans l'allée.", "Contourne-la jusqu'au patio, côté piscine.", "Prends le masque sur l'établi en bois."], cond: "Ni achat, ni mission.", dernier: "Aucune échéance connue", apresM: "Sans objet", apresF: "Non documenté", risque: "Faible : objet posé, sans mission liée.", preuve: "Showgamer, KS Gaming, Game Rant, GTAVibes et GTALab donnent la même maison.", contra: "La plupart disent « Lucia seulement ». EZG cite un joueur qui l'a ramassé avec Jason, puis porté avec Lucia.", fiab: "CONFIRMÉ", src: [ES.m1, ES.m2, ES.m3, ES.m5, ES.ma, ES.mq, ES.mb, ES.me] },
+{ id: "masque-chirurgical", type: "masque", sous: "trouve", nom: "Surgical Mask (bleu clair)", etat: "PERM", libre: true, verif: "30/12/2026", mission: "Aucune", loc: "Atelier de bateaux de Caruso Quay, près du panneau « Land Ho », sur l'établi rouge", region: "Capri, port au nord", coords: null, perso: "Jason et Lucia",
+  inst: ["Entre dans l'atelier de bateaux ouvert de Caruso Quay.", "Prends le masque sur l'établi rouge, à côté d'une clé.", "Pars tout de suite : les ouvriers peuvent s'énerver et tu peux prendre une étoile."], cond: "Ni achat, ni mission.", dernier: "Aucune échéance connue", apresM: "Sans objet", apresF: "Non documenté", risque: "Faible : objet posé, sans mission liée.", preuve: "Showgamer, KS Gaming, GTAVibes, GTALab et GTASix.org donnent le même atelier.", contra: "Deuxième lieu possible, cité par Showgamer et Brjubz : l'hôpital de Rockridge à Vice City, au 1st floor (sans doute le rez-de-chaussée), arrière-salle de la pharmacie après le café. On ne sait pas si les deux donnent le même masque.", fiab: "CONFIRMÉ", src: [ES.m1, ES.m2, ES.m5, ES.ma, ES.mc, ES.mb, ES.mq, ES.me] },
+{ id: "masque-senateur", type: "masque", sous: "trouve", nom: "Senator Mask", etat: "COND", verif: "30/12/2026", mission: "Aucune : braquage aléatoire de Rococo Rich", loc: "Coffre de la camionnette des braqueurs, garée dans une ruelle proche de la bijouterie", region: "Ocean Beach, Vice Beach", coords: { x: 1778, y: 660, precision: "la bijouterie Rococo Rich, là où tout commence ; la camionnette est plus loin (Leonida Trail)" }, perso: "Jason, et sans doute Lucia",
+  inst: ["Passe devant Rococo Rich et cherche des motos garées devant.", "Laisse les braqueurs sortir et suis-les de loin, sans tirer.", "Dans la ruelle, ouvre l'arrière de leur camionnette et prends le masque."], cond: "Rencontre aléatoire, de jour comme de nuit : si c'est calme, reviens plus tard.", dernier: "Pendant la rencontre, avant de partir", apresM: "Sans objet", apresF: "Non documenté", risque: "Si tu perds les braqueurs ou pars sans fouiller, rien ne garantit que la scène revienne.", preuve: "Showgamer, Game Rant, Sportskeeda, EZG et Riftmaker décrivent la même rencontre.", contra: "Showgamer le donne à Jason seul, EZG aux deux.", fiab: "CONFIRMÉ", src: [ES.m1, ES.m3, ES.m7, ES.mq, ES.m5, ES.md, ES.me] },
+{ id: "masque-menthe", type: "masque", sous: "trouve", nom: "Mint 3 Hole Ski Mask (cagoule menthe)", etat: "COND", verif: "30/12/2026", mission: "Aucune : braquage aléatoire d'Ayoka Jewelers", loc: "Sur la vitrine, dans la boutique Ayoka Jewelers", region: "Ocean Beach, Vice Beach", coords: { x: 1669, y: 1344, precision: "la boutique Ayoka Jewelers (Leonida Trail)" }, perso: "Jason et Lucia",
+  inst: ["Passe près d'Ayoka Jewelers jusqu'à voir les braqueuses coincées dans la boutique.", "Une fois qu'elles sont parties, prends la cagoule sur la vitrine."], cond: "Rencontre aléatoire. Les autres coloris se vendent en boutique, pas celui-ci.", dernier: "Pendant la rencontre, avant de partir", apresM: "Sans objet", apresF: "Non documenté", risque: "Rien ne garantit que la scène revienne si tu pars sans la cagoule.", preuve: "GTA Fits (données du jeu), Viced.gg et Riftmaker citent Ayoka Jewelers. GTAForums décrit la même scène dans un prêteur sur gages, sans le nommer.", contra: "Showgamer la place à Fast Cash, à Little Cuba, la nuit (X -1184, Y 226).", fiab: "PROBABLE", src: [ES.m8, ES.m9, ES.md, ES.gf, ES.m5, ES.m1, ES.me] },
 { id: "tenue-nola", type: "vet", sous: "tenue", nom: "Tenue Nola offerte (Relaxed ou Refined)", etat: "DEF", auto: true, mission: "Watch It", loc: "Boutique Nola, pendant la mission", region: "Vice Beach, sud d'Ocean Beach", coords: null, perso: "Jason",
   inst: ["Décide avant d'entrer laquelle tu veux.", "Choisis vite sur le mannequin."], cond: "Tu n'en gardes qu'une. Marque « Récupéré » quand tu as la tienne.", dernier: "Pendant la mission", apresM: "Non pour la tenue refusée", apresF: "Non", risque: "La tenue non choisie est perdue.", preuve: "GTA6Missions, ConquestCapped et Viced.gg : l'autre part avec Dre'Quan.", contra: "Si tu attends trop, Jason reçoit Refined selon la plupart, Relaxed dans un test de Viced.gg.", fiab: "CONFIRMÉ", src: [ES.m4, ES.cc, ES.sr, ES.vi] },
 { id: "tshirt-nate", type: "vet", sous: "piece", nom: "Slogan T-Shirt (cadeau de Nate)", etat: "INC", auto: true, mission: "Call Nate", loc: "Penderie de Lucia, après VCIA Takedown", region: "Obtenu par la mission", coords: null, perso: "Lucia", inst: ["Réponds à Nate à chaque appel et reste aimable."], dernier: "À CONFIRMER", apresM: "Oui, il arrive après coup", apresF: "Non documenté", risque: "Inconnu.", preuve: "Une seule source décrit la condition.", contra: "Space4Games le note non confirmé.", fiab: "NON CONFIRMÉ", src: [ES.m4, ES.s4] },
@@ -1400,6 +1425,11 @@ const FENETRES = {
   "e:bob-clive": { unlockChapter: 3, availableFrom: 3, availableUntil: null, missableAfter: null, permanentlyAvailable: true, availabilityStatus: "SOUS CONDITION", prerequisites: ["Bring Out the Chimp"] },
   "e:combinaison-peur": { unlockChapter: 3, availableFrom: 3, availableUntil: null, missableAfter: null, permanentlyAvailable: null, availabilityStatus: "À VÉRIFIER", prerequisites: ["Rencontre à Big House Storage", "Être seul et survivre"] },
   "e:masque-vieux": { unlockChapter: 3, availableFrom: 3, availableUntil: null, missableAfter: null, permanentlyAvailable: null, availabilityStatus: "À VÉRIFIER", prerequisites: ["Credit Check", "Une seule paire"] },
+  "e:masque-luchador": { unlockChapter: 1, availableFrom: 1, availableUntil: null, missableAfter: null, permanentlyAvailable: true, availabilityStatus: "SOUS CONDITION", prerequisites: ["Battre le catcheur de Hamlet"] },
+  "e:masque-respirateur": { unlockChapter: null, availableFrom: null, availableUntil: null, missableAfter: null, permanentlyAvailable: true, availabilityStatus: "PERMANENT", prerequisites: [], sur: true },
+  "e:masque-chirurgical": { unlockChapter: null, availableFrom: null, availableUntil: null, missableAfter: null, permanentlyAvailable: true, availabilityStatus: "PERMANENT", prerequisites: [], sur: true },
+  "e:masque-senateur": { unlockChapter: 1, availableFrom: 1, availableUntil: null, missableAfter: null, permanentlyAvailable: true, availabilityStatus: "SOUS CONDITION", prerequisites: ["Rencontre aléatoire à Rococo Rich"] },
+  "e:masque-menthe": { unlockChapter: 1, availableFrom: 1, availableUntil: null, missableAfter: null, permanentlyAvailable: true, availabilityStatus: "SOUS CONDITION", prerequisites: ["Rencontre aléatoire à Ayoka Jewelers"] },
   "e:tenue-nola": { unlockChapter: 4, availableFrom: 4, availableUntil: 4, missableAfter: {"chapter": 4, "moment": "Watch It"}, permanentlyAvailable: false, availabilityStatus: "ÉCHÉANCE", prerequisites: ["Watch It", "Tu n'en gardes qu'une. Marque « Récupéré » quand tu as la tienne."] },
   "e:tshirt-nate": { unlockChapter: 4, availableFrom: 4, availableUntil: null, missableAfter: null, permanentlyAvailable: null, availabilityStatus: "À VÉRIFIER", prerequisites: ["Call Nate"] },
   "e:pyjama-lucia": { unlockChapter: null, availableFrom: null, availableUntil: null, missableAfter: null, permanentlyAvailable: null, availabilityStatus: "À VÉRIFIER", prerequisites: ["Retest Freddie's Defenses"] },
@@ -1656,8 +1686,9 @@ function rapportSecrets() {
 const ROSE = "#ff5fae", ORANGE = "#ff9330";
 const ICO_VET = '<path d="M8.500 3 3 6l2 5 2-.800V21h10V10.200l2 .800 2-5-5.500-3c-.700 1.500-1.900 2.200-3.500 2.200S9.200 4.500 8.500 3z"/>';
 const ICO_ARM = '<path d="M2 7h19v4h-2l-1 1.500h-6.500l-.800 2.500H8.500L7.500 20H3l2-8.500H2z"/>';
-const TYPES = { vet: { n: "Vêtements", c: ROSE, i: ICO_VET }, arme: { n: "Armes", c: ORANGE, i: ICO_ARM } };
-const SOUS = { tenue: ["vet", "Tenues"], piece: ["vet", "Vêtements individuels"], access: ["vet", "Accessoires"], autrev: ["vet", "Autres vêtements"], unique: ["arme", "Armes uniques"], rare: ["arme", "Armes rares"], mission: ["arme", "Armes de mission"], autrea: ["arme", "Autres armes"] };
+const ICO_MAS = '<path fill-rule="evenodd" d="M12 3C6.500 3 3 5 3 9.500c0 6 4.500 11.500 9 11.500s9-5.500 9-11.500C21 5 17.500 3 12 3zM6 9.800c1.500-1.300 3.300-1 4.500.4-.9 1.700-3.500 2-4.500-.4zm12 0c-1 2.400-3.600 2.100-4.500.4 1.200-1.400 3-1.700 4.500-.4zM9 15.500h6c-.8 1.600-1.800 2.200-3 2.200s-2.200-.6-3-2.200z"/>';
+const TYPES = { vet: { n: "Vêtements", c: ROSE, i: ICO_VET }, masque: { n: "Masques", c: "#b5f23d", i: ICO_MAS }, arme: { n: "Armes", c: ORANGE, i: ICO_ARM } };
+const SOUS = { tenue: ["vet", "Tenues"], piece: ["vet", "Vêtements individuels"], access: ["vet", "Accessoires"], autrev: ["vet", "Autres vêtements"], trouve: ["masque", "À trouver dans le monde"], choix: ["masque", "Choisis en mission"], unique: ["arme", "Armes uniques"], rare: ["arme", "Armes rares"], mission: ["arme", "Armes de mission"], autrea: ["arme", "Autres armes"] };
 const ETATS = { DEF: "MANQUABLE DÉFINITIVEMENT", COND: "MANQUABLE SOUS CONDITIONS", TEMP: "DISPONIBLE TEMPORAIREMENT", TARD: "RÉCUPÉRABLE PLUS TARD", PERM: "PERMANENT APRÈS DÉBLOCAGE", INC: "STATUT INCONNU" };
 for (const e of EQUIP) { e.equip = true; e.id = "e:" + e.id; }
 rattacher(EQUIP);
@@ -1705,7 +1736,7 @@ const Equip = {
     $("#esous").addEventListener("change", e => { e.target.checked ? this.sous.add(e.target.value) : this.sous.delete(e.target.value); maj(); });
     $("#emode").innerHTML = Object.entries(this.modes).map(([k, t]) => `<option value="${k}">${t}</option>`).join(""); $("#emode").onchange = e => { this.mode = e.target.value; maj(); };
     const seul = t => { this.sous = new Set(Object.keys(SOUS).filter(k => !t || SOUS[k][0] === t)); maj(); };
-    $("#eT").onclick = () => seul(); $("#eV").onclick = () => seul("vet"); $("#eA").onclick = () => seul("arme");
+    $("#eT").onclick = () => seul(); $("#eV").onclick = () => seul("vet"); $("#eA").onclick = () => seul("arme"); $("#eM").onclick = () => seul("masque");
     $("#lE").onchange = e => { this.couche = e.target.checked; maj(); };
     $("#alerte").onclick = () => { Panneau.ouvrir("progression"); $("#alertes").scrollIntoView({ block: "start" }); };
   },
@@ -1718,7 +1749,7 @@ const Equip = {
     $("#elist").innerHTML = Object.entries(TYPES).map(([k, t]) => { const M = L.filter(e => e.type === k).sort((a, b) => o(a) - o(b) || (a.availableFrom ?? 9) - (b.availableFrom ?? 9)); return M.length ? `<div class="h" style="margin-top:18px">${t.n} (${M.length})</div>` + M.map(e => this.ligne(e)).join("") : ""; }).join("") || (cach.length && this.mode === "lock" ? "" : `<p class="lead" style="margin-top:16px">Aucun objet avec ces filtres.</p>`);
     if (cach.length) $("#elist").innerHTML += `<div class="secr"><b>🛡 Section non divulguée</b><p>${plur(lock, "objet")} d'un chapitre futur, ${inc} au chapitre à confirmer. Noms, missions et lieux restent masqués.</p></div>`;
     const n = f => EQUIP.filter(f).length;
-    $("#edash").innerHTML = [["Vêtements recensés", n(e => e.type === "vet")], ["Vêtements récupérés", n(e => e.type === "vet" && fait(e))], ["Armes recensées", n(e => e.type === "arme")], ["Armes récupérées", n(e => e.type === "arme" && fait(e))], ["Encore à récupérer", n(e => etat(e) === E.RESTE)], ["Définitivement manqués", n(e => etat(e) === E.RATE)]].map(([t, v]) => `<div><b>${v}</b><span>${t}</span></div>`).join("");
+    $("#edash").innerHTML = [["Vêtements recensés", n(e => e.type === "vet")], ["Vêtements récupérés", n(e => e.type === "vet" && fait(e))], ["Masques recensés", n(e => e.type === "masque")], ["Masques récupérés", n(e => e.type === "masque" && fait(e))], ["Armes recensées", n(e => e.type === "arme")], ["Armes récupérées", n(e => e.type === "arme" && fait(e))], ["Encore à récupérer", n(e => etat(e) === E.RESTE)], ["Définitivement manqués", n(e => etat(e) === E.RATE)]].map(([t, v]) => `<div><b>${v}</b><span>${t}</span></div>`).join("");
     $("#enote").textContent = `${n(e => etat(e) === E.DOUTE)} à vérifier et ${n(e => etat(e) === E.LOCK)} verrouillés, comptés à part.`;
   }
 };
@@ -1742,16 +1773,16 @@ function ficheEquip(e) {
   ${f("Preuve", esc(e.preuve))}
   ${e.contra ? f("Informations contradictoires", esc(e.contra)) : ""}
   ${f("Position", e.coords ? `X ${e.coords.x} · Y ${e.coords.y}<br>Précision : ${esc(e.coords.precision)}` : e.auto ? "Obtenu pendant une mission ou une rencontre : aucun lieu fixe à placer" : "Aucun point vérifié")}
-  ${f("Fiabilité", `${esc(e.fiab)} · vérifié le ${VERIFIE}`)}
+  ${f("Fiabilité", `${esc(e.fiab)} · vérifié le ${e.verif || VERIFIE}`)}
   ${f("Sources", `<ul>${e.src.map(o => `<li><a href="${esc(o.u)}" target="_blank" rel="noopener">${esc(o.t)}</a></li>`).join("")}</ul>`)}
   </dl></div><footer><button class="get" data-pris aria-pressed="${p}">${p ? "✓ Récupéré · annuler" : "Récupéré"}</button></footer>`;
 }
 
 function rapportEquip() {
   const n = f => EQUIP.filter(f).length, V = EQUIP.filter(e => !protege(e)), c = EQUIP.length - V.length;
-  return `<h2>Rapport : vêtements et armes</h2><p class="lead">${EQUIP.length} objets au ${VERIFIE}, version standard : ${n(e => e.type === "vet")} vêtements et accessoires, ${n(e => e.type === "arme")} armes.</p>
+  return `<h2>Rapport : vêtements et armes</h2><p class="lead">${EQUIP.length} objets au ${VERIFIE}, version standard : ${n(e => e.type === "vet")} vêtements et accessoires, ${n(e => e.type === "masque")} masques, ${n(e => e.type === "arme")} armes.</p>
   <ul class="txt">${Object.entries(ETATS).map(([k, t]) => `<li>${t.charAt(0) + t.slice(1).toLowerCase()} : ${n(e => e.etat === k)}</li>`).join("")}</ul>
-  <ul class="txt"><li>Écartés : armes et tenues réservées à l'édition Ultimate, packs de précommande, contenus de mods.</li><li>Une arme unique déjà ramassée n'est pas perdue : elle se reprend au casier d'un Ammu-Nation, sous Variantes.</li><li>Un vêtement ramassé se conserve en passant à une penderie.</li><li>Aucune image : je n'en ai pas trouvé que je puisse intégrer librement.</li></ul>
+  <ul class="txt"><li>Écartés : armes et tenues réservées à l'édition Ultimate, packs de précommande, contenus de mods.</li><li>Masques : ceux des boutiques et ceux qu'on ne garde qu'avec un glitch sont écartés.</li><li>Une arme unique déjà ramassée n'est pas perdue : elle se reprend au casier d'un Ammu-Nation, sous Variantes.</li><li>Un vêtement ramassé se conserve en passant à une penderie.</li><li>Aucune image : je n'en ai pas trouvé que je puisse intégrer librement.</li></ul>
   ${c ? `<p class="secr">🛡 ${c} objets masqués par l'anti-spoil ne sont pas détaillés.</p>` : ""}
   <div class="h">Informations contradictoires</div><ul class="txt">${V.filter(e => e.contra).map(e => `<li><b>${esc(e.nom)}</b> : ${esc(e.contra)}</li>`).join("")}</ul><hr>`;
 }
@@ -2007,7 +2038,7 @@ const Alertes = {
     const ouverts = $$("#alertes details").filter(d => d.open).map(d => d.dataset.k);
     $("#alertes").innerHTML = this.bandeau(U) + pli("À prendre avant la fin du chapitre", u) + pli("Échéance contestée", p) + pli("Déjà manqués", R) + pli("Sans doute manqués, à vérifier", U.filter(x => etat(x) === E.DOUTE && passe(x)));
     $$("#alertes details").forEach(d => { d.dataset.k = d.firstElementChild.textContent.replace(/ \(.*/, ""); d.open = ouverts.includes(d.dataset.k); });
-    const G = [["Véhicules", VEHICULES], ["Missions", SECRETS.filter(s => s.cat === "mission" && s.fiab !== "DÉMENTI")], ["Autres secrets", SECRETS.filter(s => s.cat !== "mission" && s.fiab !== "DÉMENTI")], ["Vêtements", EQUIP.filter(e => e.type === "vet")], ["Armes", EQUIP.filter(e => e.type === "arme")], ["Garages", GARAGES], ...Object.keys(COLS).filter(k => Collect.actives.has(k)).map(k => [COLS[k].n, Collect.de(k)])];
+    const G = [["Véhicules", VEHICULES], ["Missions", SECRETS.filter(s => s.cat === "mission" && s.fiab !== "DÉMENTI")], ["Autres secrets", SECRETS.filter(s => s.cat !== "mission" && s.fiab !== "DÉMENTI")], ["Vêtements", EQUIP.filter(e => e.type === "vet")], ["Masques", EQUIP.filter(e => e.type === "masque")], ["Armes", EQUIP.filter(e => e.type === "arme")], ["Garages", GARAGES], ...Object.keys(COLS).filter(k => Collect.actives.has(k)).map(k => [COLS[k].n, Collect.de(k)])];
     $("#bilan").innerHTML = `<table class="bil"><thead><tr><th></th><th>À récup.</th><th>Fait</th><th>Manqué</th><th>À vérif.</th><th>Verr.</th></tr></thead><tbody>${G.map(([t, L]) => `<tr><th>${t}</th>${[E.RESTE, E.PRIS, E.RATE, E.DOUTE, E.LOCK].map(k => `<td>${L.filter(x => etat(x) === k).length}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   }
 };
@@ -2192,6 +2223,7 @@ const ZONES = {
   "s:triton": [["Shoeless Keys", -2846, -5216, 800]],
   "s:capri-cops": [["Capri", -7168, 171, 700]],
   "s:niche-braithwaite": [["Capri", -7168, 171, 700]],
+  "e:masque-chirurgical": [["Caruso Quay", -6705, 612, 110]],
   "e:montre-ambrose": [["Capri", -7168, 171, 700]],
   "s:touristes-disparus": [["Port Gellhorn", -6501, 3968, 900]],
   "s:wyman-dominator": [["Port Gellhorn", -6501, 3968, 900]],
